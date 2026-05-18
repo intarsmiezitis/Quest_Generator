@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <title>Visi Questi</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #121212;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background: #2c2c2c;
+        }
+
+        tr:hover {
+            background: #2a2a2a;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Visi Questi</h1>
+
+<!-- ⬅ Atpakaļ poga -->
+<a href="/">
+    <button>⬅ Atpakaļ</button>
+</a>
+
+{% if quests %}
+
+<table>
+    <tr>
+        <th>Quests</th>
+        <th>Statuss</th>
+        <th>Laiks</th>
+    </tr>
+
+    {% for q in quests %}
+    <tr>
+        <td>{{ q.quest }}</td>
+
+        <td>
+            {% if q.done and  q.completed_at and q.created_at %}
+                {% set duration = q.completed_at - q.created_at %}
+                {% set hours = (duration // 3600) | int %}
+
+                {% if hours <= 24 %}
+                    ✅ Pabeigts
+                {% else %}
+                    ❌ NAV Pabeigts laikā
+                {% endif %}
+            {% else %}
+                ❌ Aktīvs
+            {% endif %}
+        </td>
+
+        <td>
+            {% if q.done and q.completed_at and q.created_at %}
+                {% set duration = q.completed_at - q.created_at %}
+                {% set hours = (duration // 3600) | int %}
+                {% set minutes = ((duration % 3600) // 60) | int %}
+
+                ⏱ {{ hours }}h {{ minutes }}m
+
+            {% else %}
+                —
+            {% endif %}
+        </td>
+
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% else %}
+    <p>Nav neviena questa 😢</p>
+{% endif %}
+
+</body>
+</html>

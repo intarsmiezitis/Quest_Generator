@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <title>Side Quest Generator</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #121212;
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            width: 200px;
+        }
+
+        .quest-box {
+            background: #1e1e1e;
+            padding: 15px;
+            margin: 15px auto;
+            width: 60%;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .done {
+            border-left: 5px solid #4CAF50;
+        }
+
+        .active {
+            border-left: 5px solid orange;
+        }
+
+        .timer {
+            font-size: 14px;
+            color: #bbb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Side Quest Generator</h1>
+
+    <form action="/new" method="post">
+        <button>Jauns Quest</button>
+    </form>
+
+    <a href="/view">
+        <button>Skatīt visus questus</button>
+    </a>
+
+    <form action="/add" method="post">
+        <input type="text" name="quest" placeholder="Tavs quests">
+        <button>Pievienot</button>
+    </form>
+
+    <hr>
+
+                    {% if quests %}
+                        {% for q in quests %}
+                            <div class="quest-box {% if q.done %}done{% else %}active{% endif %}">
+                                
+                                <p><strong>{{ q.quest }}</strong></p>
+
+                                {% if q.done %}
+                    <p>✅ Pabeigts {{ q.duration }}</p>
+
+                    {% if q.proof %}
+                        <p>📌 {{ q.proof }}</p>
+                    {% endif %}
+
+                    {% if q.proof %}
+                        <p>📌 {{ q.proof }}</p>
+                    {% endif %}
+
+                {% else %}
+                    <p>❌ Aktīvs</p>
+
+                    {% if q.created_at %}
+                        <p class="timer" data-time="{{ q.created_at }}"></p>
+                    {% else %}
+                        <p>⚠️ Nav laika datu</p>
+                    {% endif %}
+
+                    <a href="/complete/{{ q.id }}">
+                        <button>Pabeigt</button>
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Nav neviena questa 😢</p>
+    {% endif %}
+
+</div>
+
+<!-- ⏳ COUNTDOWN TIMER -->
+<script>
+function updateTimers() {
+    const timers = document.querySelectorAll(".timer");
+
+    timers.forEach(el => {
+        const created = parseFloat(el.dataset.time);
+        const now = Date.now() / 1000;
+
+        if (!created) {
+            el.innerText = "⚠️ Nav datu";
+            return;
+        }
+
+        const elapsed = now - created;
+        const remaining = Math.max(0, 86400 - elapsed);
+
+        const hours = Math.floor(remaining / 3600);
+        const minutes = Math.floor((remaining % 3600) / 60);
+        const seconds = Math.floor(remaining % 60);
+
+        if (remaining <= 0) {
+            el.innerText = "❌ Laiks beidzies";
+        } else {
+            el.innerText = `⏳ ${hours}h ${minutes}m ${seconds}s`;
+        }
+    });
+}
+
+setInterval(updateTimers, 1000);
+updateTimers();
+</script>
+
+</body>
+</html>
